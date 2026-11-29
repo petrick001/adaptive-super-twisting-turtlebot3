@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite it and the original paper."
+title: "Adaptive Super-Twisting Sliding-Mode Trajectory Tracking on a TurtleBot3: Gazebo and real-robot study"
+type: software
+authors:
+  - family-names: "Reimmer"
+    given-names: "Theodore Petrick"
+date-released: 2026-11-28
+license: MIT
+repository-code: "https://github.com/petrick001/adaptive-super-twisting-turtlebot3"
+references:
+  - type: article
+    authors:
+      - family-names: "Matraji"
+        given-names: "Imad"
+      - family-names: "Al-Durra"
+        given-names: "Ahmed"
+      - family-names: "Haryono"
+        given-names: "Andri"
+      - family-names: "Al-Wahedi"
+        given-names: "Khaled"
+      - family-names: "Abou-Khousa"
+        given-names: "Mohamed"
+    title: "Trajectory tracking control of Skid-Steered Mobile Robot based on adaptive Second Order Sliding Mode Control"
+    journal: "Control Engineering Practice"
+    volume: 72
+    start: 167
+    end: 176
+    year: 2018
+    doi: "10.1016/j.conengprac.2017.11.009"

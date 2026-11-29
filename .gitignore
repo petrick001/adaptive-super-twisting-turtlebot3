@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+# ROS 2 / colcon build products
+build/
+install/
+log/
+# raw footage and cached frames (too large; see docs/06_reproduce.md)
+raw/
+*.mov
+*.webm
+frames/
