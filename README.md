@@ -6,7 +6,7 @@
 ![ROS 2](https://img.shields.io/badge/ROS%202-Humble%20%7C%20Jazzy-22314E)
 ![python](https://img.shields.io/badge/python-3.10%2B-3776AB)
 
-Author: Theodore Petrick Reimmer — Master's programme VIBOT, Université Bourgogne Europe (course project, 2026).
+Author: Theodore Petrick Reimmer & Muhammad Waqas Ahsan — Master's programme VIBOT, Université Bourgogne Europe (course project, 2026).
 
 > **In one sentence.** In simulation the adaptive super-twisting controller (AST) tracks a circle as accurately as the
 > plain super-twisting controller (ST) with **15–27× less command chatter**; on the real robot both controllers track
