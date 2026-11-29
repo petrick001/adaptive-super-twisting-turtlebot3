@@ -95,13 +95,13 @@ $$
 The virtual input $w$ comes from the **super-twisting** algorithm
 
 $$
-w_i=-\alpha_i\,\lvert s_i\rvert^{1/2}\operatorname{sign}(s_i)+z_i,\qquad \dot z_i=-\beta_i\operatorname{sign}(s_i),
+w_i=-\alpha_i\,\lvert s_i\rvert^{1/2}\mathrm{sign}(s_i)+z_i,\qquad \dot z_i=-\beta_i\mathrm{sign}(s_i),
 $$
 
 with constant gains ($\alpha=0.8,\ \beta=0.1$) for ST, and with the **adaptive gains** of the AST:
 
 $$
-\dot\alpha=\begin{cases}\vartheta\operatorname{sign}(\lvert s\rvert-\mu),&\alpha>\alpha_m\\ \kappa,&\alpha\le\alpha_m\end{cases},\qquad \beta=\varepsilon\alpha .
+\dot\alpha=\begin{cases}\vartheta\mathrm{sign}(\lvert s\rvert-\mu),&\alpha>\alpha_m\\ \kappa,&\alpha\le\alpha_m\end{cases},\qquad \beta=\varepsilon\alpha .
 $$
 
 The gain grows while $\lvert s\rvert>\mu$ and decays inside the band, so no bound on the uncertainty is needed.

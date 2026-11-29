@@ -58,7 +58,7 @@ as velocity loops, which we model as one first-order lag per channel:
 $$
 \dot v=\frac{-v+v_r}{\tau_v},\qquad \dot\omega=\frac{-\omega+\omega_r}{\tau_\omega}
 \quad\Longleftrightarrow\quad
-\dot\eta = f(\eta)+\operatorname{diag}\!\Big(\frac1{\tau_v},\frac1{\tau_\omega}\Big)u,\quad
+\dot\eta = f(\eta)+\mathrm{diag}\!\Big(\frac1{\tau_v},\frac1{\tau_\omega}\Big)u,\quad
 f(\eta)=\begin{bmatrix}-v/\tau_v\\-\omega/\tau_\omega\end{bmatrix}.
 \tag{2}
 $$
@@ -90,7 +90,7 @@ Hence
 $$
 \dot s=\Phi+G\,u,\qquad
 \Phi=\lambda(\dot P-\dot P_r)+h(\theta,\eta)+B f(\eta)-\ddot P_r,\qquad
-G=B\,\operatorname{diag}\!\Big(\frac1{\tau_v},\frac1{\tau_\omega}\Big).
+G=B\,\mathrm{diag}\!\Big(\frac1{\tau_v},\frac1{\tau_\omega}\Big).
 \tag{4}
 $$
 
@@ -108,7 +108,7 @@ The parameters $\tau_v,\tau_\omega$ are not known exactly. Let $\Phi_0,G_0$ be $
 values $\tau_{v0},\tau_{\omega0}$, and choose
 
 $$
-u=G_0^{-1}\,(w-\Phi_0)=\operatorname{diag}(\tau_{v0},\tau_{\omega0})\,B^{-1}(\theta)\,(w-\Phi_0),\qquad
+u=G_0^{-1}\,(w-\Phi_0)=\mathrm{diag}(\tau_{v0},\tau_{\omega0})\,B^{-1}(\theta)\,(w-\Phi_0),\qquad
 B^{-1}=\begin{bmatrix}\cos\theta&\sin\theta\\-\sin\theta/d&\cos\theta/d\end{bmatrix}.
 \tag{5}
 $$
@@ -131,14 +131,14 @@ the uncertainty range stated in the paper (Section 2.2).
 Each component of $w$ is produced by the super-twisting algorithm (paper Eq. 8 and 17):
 
 $$
-w_i=-\alpha_i\,\lvert s_i\rvert^{1/2}\operatorname{sign}(s_i)+z_i,\qquad
-\dot z_i=-\beta_i\operatorname{sign}(s_i),\qquad i=1,2.
+w_i=-\alpha_i\,\lvert s_i\rvert^{1/2}\mathrm{sign}(s_i)+z_i,\qquad
+\dot z_i=-\beta_i\mathrm{sign}(s_i),\qquad i=1,2.
 \tag{7}
 $$
 
-The discontinuous $\operatorname{sign}$ acts inside the *derivative* of $z$, so $w$ and therefore the command $u$ are
+The discontinuous $\mathrm{sign}$ acts inside the *derivative* of $z$, so $w$ and therefore the command $u$ are
 continuous functions of time. This is why second-order sliding modes (SOSMC) produce less chattering than a
-first-order sliding mode with $u=-K\operatorname{sign}(s)$. For constant gains satisfying (paper Eq. 9)
+first-order sliding mode with $u=-K\mathrm{sign}(s)$. For constant gains satisfying (paper Eq. 9)
 
 $$
 \beta>\frac{C}{K_m},\qquad
@@ -154,7 +154,7 @@ chattering. In the experiments the ST gains are the paper's: $\alpha=0.8,\ \beta
 The adaptive version (Shtessel, Taleb, Plestan [[3]](#references), paper Eq. 10) replaces the constants by dynamic gains:
 
 $$
-\dot\alpha=\begin{cases}\vartheta\,\operatorname{sign}\big(\lvert s\rvert-\mu\big), & \alpha>\alpha_m,\\[2pt] \kappa, & \alpha\le\alpha_m,\end{cases}
+\dot\alpha=\begin{cases}\vartheta\,\mathrm{sign}\big(\lvert s\rvert-\mu\big), & \alpha>\alpha_m,\\[2pt] \kappa, & \alpha\le\alpha_m,\end{cases}
 \qquad \beta=\varepsilon\,\alpha .
 \tag{8}
 $$
@@ -231,9 +231,9 @@ The loop runs at 50 Hz ($\Delta t=20$ ms; the paper uses 10 ms). One step of
 
 1. $P=(x+d\cos\theta,\ y+d\sin\theta)$, $\dot P=B\eta$ from the measured $v,\omega$, and $s$ from (3).
 2. $\Phi_0$ from (4) with the nominal $\tau$ (period 2 of the paper scenario: $\tau_0=1.2\tau$).
-3. Adaptive gains: $\alpha_i\leftarrow\max\big(\alpha_i+\Delta t\,[\vartheta\operatorname{sign}(\lvert s_i\rvert-\mu)\ \text{or}\ \kappa],\,0\big)$, $\beta_i=\varepsilon\alpha_i$ (ST: constants).
-4. $z_i\leftarrow\operatorname{clip}\big(z_i-\Delta t\,\beta_i\operatorname{sign}(s_i),\,\pm z_{max}\big)$ with $z_{max}=3$ (anti-windup), $w_i=-\alpha_i\sqrt{\lvert s_i\rvert}\operatorname{sign}(s_i)+z_i$.
-5. $u=\operatorname{diag}(\tau_{v0},\tau_{\omega0})B^{-1}(w-\Phi_0)$, saturated to $\lvert v_r\rvert\le 0.22$ m/s, $\lvert\omega_r\rvert\le 2$ rad/s.
+3. Adaptive gains: $\alpha_i\leftarrow\max\big(\alpha_i+\Delta t\,[\vartheta\mathrm{sign}(\lvert s_i\rvert-\mu)\ \text{or}\ \kappa],\,0\big)$, $\beta_i=\varepsilon\alpha_i$ (ST: constants).
+4. $z_i\leftarrow\mathrm{clip}\big(z_i-\Delta t\,\beta_i\mathrm{sign}(s_i),\,\pm z_{max}\big)$ with $z_{max}=3$ (anti-windup), $w_i=-\alpha_i\sqrt{\lvert s_i\rvert}\mathrm{sign}(s_i)+z_i$.
+5. $u=\mathrm{diag}(\tau_{v0},\tau_{\omega0})B^{-1}(w-\Phi_0)$, saturated to $\lvert v_r\rvert\le 0.22$ m/s, $\lvert\omega_r\rvert\le 2$ rad/s.
 
 Forward Euler is used for the gain and integrator updates. The sign function is the ideal one (no boundary layer).
 
