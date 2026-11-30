@@ -32,7 +32,7 @@ Author: Theodore Petrick Reimmer & Muhammad Waqas Ahsan — Master's programme V
 Sliding-mode controllers are robust to parametric uncertainty and disturbances, but their discontinuous action causes
 chattering. Second-order sliding modes such as the super-twisting algorithm (ST) move the discontinuity into the derivative of the control
 and give a continuous command, but their gains must be tuned from bounds on the uncertainty that are rarely known.
-Matraji et al. [[1]](#references) combine the adaptive super-twisting algorithm of Shtessel et al. [[3]](#references) with feedback
+Matraji et al. [[1]](#references) combine the adaptive super-twisting algorithm of Shtessel et al. [[3]] - #references - with feedback
 linearisation to track a circle with a skid-steered robot, and report that the adaptive gains remove the need for
 bounds and reduce chattering.
 
