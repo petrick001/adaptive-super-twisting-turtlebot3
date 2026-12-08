@@ -55,8 +55,11 @@ render real_circle_nominal_ST  $R/real_circle_plain_st_full_093524.csv  "$CACHE/
 render real_circle_nominal_AST $R/real_circle_plain_ast_full_093926.csv "$CACHE/6447" 6.3 - AST nominal "$RT" 12
 render real_circle_paper_ST    $R/real_circle_paper_st_full_094231.csv  "$CACHE/6448" 6.2 - ST  paper   "$RT" 12
 render real_circle_paper_AST   $R/real_circle_paper_ast_full_094532.csv "$CACHE/6449" 5.8 - AST paper   "$RT" 12
-# leaf-blower run: the video starts 4 s after the run started (sync-start = -4); blower windows are given in run time
+# First leaf-blower run (AST only, 3 laps). Superseded by the one-lap ST/AST blower videos (analysis/make_videos_onelap.sh);
+# set OLD_BLOWER=1 to rebuild it. The video starts 4 s after the run started (sync-start = -4); windows are in run time.
 # (use --blur-top 0.30 to blur the top band of the frame if you want to hide a person)
+if [ -n "${OLD_BLOWER:-}" ]; then
 render real_circle_nominal_AST_leafblower $R/real_circle_plain_ast_full_100539.csv "$CACHE/6450" -4.0 - AST nominal "$RT" 10 \
        --windows "12-21:Leaf blower;70-92:Leaf blower" --t-start 4.0 --note "with a leaf blower pushing the robot"
+fi
 echo "all videos written to $OUTV and $OUTG"

@@ -85,11 +85,33 @@ says so when it happens.
 | ![real paper ST](../media/gifs/real_circle_paper_ST.gif) | ![real paper AST](../media/gifs/real_circle_paper_AST.gif) |
 | [MP4](../media/videos/real_circle_paper_ST.mp4) | [MP4](../media/videos/real_circle_paper_AST.mp4) |
 
-**AST pushed by a leaf blower** (nominal scenario; orange bands = blower on the robot)
+**One lap: centre jump and model error**
 
-![real leaf blower](../media/gifs/real_circle_nominal_AST_leafblower.gif)
+| | Super-Twisting (ST) | Adaptive Super-Twisting (AST) |
+|---|---|---|
+| Centre jump | ![real jump ST](../media/gifs/real_circle_jump_ST.gif) | ![real jump AST](../media/gifs/real_circle_jump_AST.gif) |
+| | [MP4](../media/videos/real_circle_jump_ST.mp4) | [MP4](../media/videos/real_circle_jump_AST.mp4) |
+| Model error | ![real model ST](../media/gifs/real_circle_model_ST.gif) | ![real model AST](../media/gifs/real_circle_model_AST.gif) |
+| | [MP4](../media/videos/real_circle_model_ST.mp4) | [MP4](../media/videos/real_circle_model_AST.mp4) |
 
-[MP4](../media/videos/real_circle_nominal_AST_leafblower.mp4)
+Recorded with the previous build of the node (December 2026, before the stronger disturbances): the circle centre is shifted by
+(-0.2, -0.2) m = 0.28 m for 6 s, and the model error is injected with the original `unc_mode both` from t = 25 s to the end of the log
+(the scale is not stored in the log; the script default of that build was ×1.2). The videos stop one lap after the robot has joined the
+circle. Centre jump: error peaks at 278 mm (AST) / 274 mm (ST) when the circle jumps and at 271 / 266 mm when it returns; after the
+return the error is below 30 mm again after 7.1 s (AST) / 4.3 s (ST). Model error: peak 64 mm (AST) / 24 mm (ST), i.e. small.
+One run per condition.
+
+**Pushed by a leaf blower** (one lap; orange bands = blower on the robot)
+
+| Super-Twisting (ST) | Adaptive Super-Twisting (AST) |
+|---|---|
+| ![real blower ST](../media/gifs/real_circle_blower_ST.gif) | ![real blower AST](../media/gifs/real_circle_blower_AST.gif) |
+| [MP4](../media/videos/real_circle_blower_ST.mp4) | [MP4](../media/videos/real_circle_blower_AST.mp4) |
+
+One lap after the robot joins the circle, nothing injected by the software: the blower is held by hand and acts during the
+orange bands of the error plot (read from the footage, about ±1 s). The two pushes are not identical, so this is a
+demonstration and not a controlled comparison. Odometry error: ST peaks at 267 mm and is back below 30 mm after 26 s;
+AST peaks at 78 mm and is back below 30 mm after 20 s.
 
 ### Numbers
 

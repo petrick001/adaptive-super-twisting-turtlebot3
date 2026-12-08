@@ -124,3 +124,25 @@ because the command type is wrong), in which case the numbers are invalid.
 6. the figure-eight is tracked (ST < 10 mm, AST < 25 mm).
 
 These tests check the maths and the code, not the hardware.
+
+## 2.6 One-lap scenarios and disturbances (December 2026)
+
+Besides `plain` (3 laps) and `paper` (3 periods), the node has one-lap scenarios. In all of them the node stops by itself
+one lap (`trail_laps` × period) after the robot has joined the circle (tracking error below `trail_join` = 5 cm).
+
+| `scenario` | what happens | parameters (script default) |
+|---|---|---|
+| `jump` | the reference circle is shifted for a while, then returns to the original circle (one reference circle only) | `t_dist` 25 s, `jump_dx/jump_dy` −0.3 m, `jump_dur` 9 s |
+| `model` | the controller's model is wrong for a while | `t_dist` 25 s, `unc_scale` 1.5, `model_dur` 12 s, `unc_mode` drift |
+| `both` | model error first, then the jump | `t_model` 10 s, `t_dist` 28 s |
+| `blower` | nothing is injected; the disturbance is physical (leaf blower) | none |
+
+**How the model error is injected (`unc_mode`).** With `both` (the mode of the earlier runs) the time constants are scaled in the drift
+term *and* in the input gain of the feedback linearisation. The two changes cancel: the loop only sees a gain `unc_scale` on the
+virtual input, which the sliding mode removes completely (in simulation the error stays at 0.2 mm even at ×2), so the model error
+was invisible. With `drift` the scaling is applied only to the drift term `Phi_0`, which is a real model mismatch acting as a
+matched disturbance of the sliding variable; the tracking error and the adaptive gain then react visibly.
+`controller.compute(..., tau_scale, drift_scale)` has both arguments.
+
+The run scripts `run_jump.sh`, `run_model.sh`, `run_blower.sh` call `run_real.sh`; `MAX_ODOM_AGE` (default 0.5 s) sets how long odometry may be
+missing before the safety stop. At start-up the node prints a `settings | build: ...` line with the values in use.

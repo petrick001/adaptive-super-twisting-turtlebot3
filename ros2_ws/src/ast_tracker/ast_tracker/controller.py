@@ -98,7 +98,10 @@ class SlidingController:
             out.append(-a * math.sqrt(abs(s[i])) * sign(s[i]) + self.z[i])
         return out
 
-    def compute(self, x, y, th, v, w, ref, dt, tau_scale=1.0):
+    def compute(self, x, y, th, v, w, ref, dt, tau_scale=1.0, drift_scale=1.0):
+        # tau_scale  : scales the model time constants in BOTH the drift term and the input gain
+        #              (the loop then only sees a gain change on w: invisible, kept for the old runs)
+        # drift_scale: scales the time constants only in the drift term Phi0 (a real model mismatch)
         d, lam = self.d, self.lam
         c, sn = math.cos(th), math.sin(th)
         px, py = x + d * c, y + d * sn
@@ -107,7 +110,7 @@ class SlidingController:
         s = [lam * (px - xr) + pdx - xrd, lam * (py - yr) + pdy - yrd]   # Eq. (12)
 
         tv, tw = self.tau_v * tau_scale, self.tau_w * tau_scale          # nominal model used in FBL
-        fv, fw = -v / tv, -w / tw
+        fv, fw = -v / (tv * drift_scale), -w / (tw * drift_scale)
         ax = c * fv - d * sn * fw - v * w * sn - d * w * w * c
         ay = sn * fv + d * c * fw + v * w * c - d * w * w * sn
         Phi = [lam * (pdx - xrd) + ax - xrdd, lam * (pdy - yrd) + ay - yrdd]

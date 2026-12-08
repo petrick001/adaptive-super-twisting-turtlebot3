@@ -30,6 +30,9 @@ bash analysis/make_videos.sh              # needs ffmpeg; writes media/videos/*.
 FORCE=1 bash analysis/make_videos.sh      # rebuild even if the files exist
 ```
 
+The two one-lap blower videos are built by `analysis/make_videos_onelap.sh` (it needs `IMG_1752.MOV` and `IMG_1754.MOV`
+in `RAW_REAL_DIR`).
+
 To render one run with your own footage and log, use
 [`analysis/render_live_video.py`](../analysis/render_live_video.py) (see its docstring for all options).
 The only things it needs are the CSV log and two numbers that synchronise log and footage
@@ -79,8 +82,13 @@ ros2 run ast_tracker identify_tau     # then:  export TAU_V=<tau_v> TAU_W=<tau_w
 cd ~/ws/src/ast_tracker
 ./run_real.sh ast plain dry           # gentle first test: 0.08 m/s circle, speed limit 0.15 m/s; Ctrl+C after a minute
 ./run_real.sh ast plain               # nominal scenario
-./run_real.sh ast paper               # paper scenario
+./run_real.sh ast paper               # paper scenario (3 laps)
+./run_jump.sh ast                     # one lap, centre jump (-0.3,-0.3) m for 9 s     (env: JUMP_DUR, JUMP_DX, JUMP_DY, T_DIST)
+./run_model.sh ast                    # one lap, model error x1.5 in the controller's drift term for 12 s (env: UNC_SCALE, MODEL_DUR)
+./run_blower.sh ast                   # one lap, nothing injected; push the robot with a leaf blower
+MAX_ODOM_AGE=1.0 ./run_blower.sh st   # tolerate a 1 s odometry gap (WiFi) before the safety stop
 ```
+The node prints a `settings | build: ...` line at start-up; check it before recording.
 
 Safety: clear about 3.5 m × 2.5 m of smooth floor, keep a hand near the power switch, Ctrl+C stops the robot,
 the node also stops by itself on lost odometry or a tracking error above 1 m.

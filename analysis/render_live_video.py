@@ -55,6 +55,11 @@ PERIOD_TEXT = {"paper": {1: "Period 1: nominal",
                          3: "Period 3: circle centre jumps by (-0.2, -0.2) m"},
                "nominal": {1: "Period 1: nominal", 2: "Period 2: nominal", 3: "Period 3: nominal"}}
 
+ONE_LAP = ("jump", "model", "blower")      # one-lap scenarios (single disturbance, robot stops one lap after joining)
+SCEN_TITLE = {"nominal": "nominal scenario", "paper": "paper scenario", "jump": "centre-jump disturbance",
+              "model": "model-error disturbance", "blower": "leaf-blower disturbance"}
+SCEN_BADGE = {"jump": "CENTRE JUMP", "model": "MODEL ERROR", "blower": "LEAF BLOWER"}
+
 FOOT_BOX = (30, 92, 1100, 640)    # x, y, w, h  : footage panel
 ERR_BOX = (30, 745, 1100, 320)    # error plot
 XY_BOX = (1160, 92, 730, 730)     # trajectory plot
@@ -74,12 +79,36 @@ def font(size, bold=False):
 
 
 # --------------------------------------------------------------------------- data
-def load_log(path):
+def circle_fit(xs, ys):
+    """Algebraic (Kasa) circle fit -> centre x, centre y, radius."""
+    xs, ys = np.asarray(xs, float), np.asarray(ys, float)
+    A = np.c_[2 * xs, 2 * ys, np.ones(len(xs))]
+    c = np.linalg.lstsq(A, xs ** 2 + ys ** 2, rcond=None)[0]
+    return c[0], c[1], math.sqrt(c[2] + c[0] ** 2 + c[1] ** 2)
+
+
+def one_lap_end(df):
+    """(join time, end time): run time when the error first drops below 5 cm, and one lap later."""
+    j = float(df[df.err_mm < 50.0].t.min())
+    o = df[df.phase != 2] if (df.phase == 3).any() else df
+    ang = np.unwrap(np.arctan2(o.yrn.values, o.xrn.values))
+    w = abs(np.polyfit(o.t.values, ang, 1)[0])            # rad/s of the reference point
+    return j, j + 2 * math.pi / w
+
+
+def load_log(path, scenario="paper"):
     df = pd.read_csv(path)
     df["err_mm"] = np.hypot(df.x - df.xr, df.y - df.yr) * 1000.0
     # 0.5 s running median (25 samples at 50 Hz) is what is displayed; the raw error is in the CSV
     df["err_s"] = df.err_mm.rolling(25, center=True, min_periods=1).median()
-    c = df[df.phase == 1][["xr", "yr"]].mean()          # mean over one full lap = circle centre
+    if scenario in ONE_LAP:
+        # one-lap runs: phase 1 is only part of a lap, so fit the circle to the original reference
+        # (for the jump runs the shifted reference of phase 2 is left out)
+        orig = df[df.phase != 2] if scenario == "jump" else df
+        cx, cy, _ = circle_fit(orig.xr, orig.yr)
+        c = pd.Series({"xr": cx, "yr": cy})
+    else:
+        c = df[df.phase == 1][["xr", "yr"]].mean()      # mean over one full lap = circle centre
     df["xn"], df["yn"] = df.x - c.xr, df.y - c.yr
     df["xrn"], df["yrn"] = df.xr - c.xr, df.yr - c.yr
     return df
@@ -106,8 +135,12 @@ def build_xy_background(df, size, lim, color):
     ax.set_xlabel("x - x_centre [m]", fontsize=11)
     ax.set_ylabel("y - y_centre [m]", fontsize=11)
     ax.tick_params(labelsize=10)
-    ref = df[df.phase <= 2]
-    ax.plot(ref.xrn, ref.yrn, ls="--", lw=1.6, color="#6b7480", zorder=2)
+    if "circle_R" in df.attrs:                                  # one-lap scenarios: the one reference circle
+        a = np.linspace(0, 2 * math.pi, 361)
+        ax.plot(df.attrs["circle_R"] * np.cos(a), df.attrs["circle_R"] * np.sin(a), ls="--", lw=1.6, color="#6b7480", zorder=2)
+    else:
+        ref = df[df.phase <= 2]
+        ax.plot(ref.xrn, ref.yrn, ls="--", lw=1.6, color="#6b7480", zorder=2)
     ax.set_title("trajectory from wheel odometry (control point)", fontsize=11)
     handles = [Line2D([0], [0], color="#6b7480", ls="--", lw=1.6, label="reference path"),
                Line2D([0], [0], marker="o", color="w", markerfacecolor="#e03131", markersize=8, label="reference point now"),
@@ -137,14 +170,14 @@ def build_err_background(df, w, h, windows, scenario, t_end, ymin=0.3, ymax=900.
     ax.set_ylabel("tracking error [mm]", fontsize=11)
     ax.tick_params(labelsize=10)
     ax.plot(df.t, df.err_s.clip(lower=ymin), color="#c5cbd3", lw=1.0)       # whole run, faint
-    tp = period_length(df)
-    for k in (1, 2):
-        ax.axvline(k * tp, color="#8a93a0", ls=":", lw=1.2)
-    names = PERIOD_TEXT[scenario]
-    short = {"paper": {1: "period 1: nominal", 2: "period 2: +20 % model error", 3: "period 3: centre jump"},
-             "nominal": {1: "period 1", 2: "period 2", 3: "period 3"}}[scenario]
-    for k in (1, 2, 3):
-        ax.text((k - 0.5) * tp, ymax * 0.55, short[k], ha="center", va="top", fontsize=9.5, color="#4a5260")
+    if scenario not in ONE_LAP:
+        tp = period_length(df)
+        for k in (1, 2):
+            ax.axvline(k * tp, color="#8a93a0", ls=":", lw=1.2)
+        short = {"paper": {1: "period 1: nominal", 2: "period 2: +20 % model error", 3: "period 3: centre jump"},
+                 "nominal": {1: "period 1", 2: "period 2", 3: "period 3"}}[scenario]
+        for k in (1, 2, 3):
+            ax.text((k - 0.5) * tp, ymax * 0.55, short[k], ha="center", va="top", fontsize=9.5, color="#4a5260")
     for (a, b, label) in windows:
         ax.axvspan(a, b, color="#f0a030", alpha=0.28, lw=0)
         ax.text((a + b) / 2, ymin * 1.4, label, ha="center", va="bottom", fontsize=9, color="#a35a00")
@@ -214,7 +247,7 @@ def main():
     ap.add_argument("--sync-start", type=float, required=True, help="video time [s] at which the run starts (t = 0 in the log)")
     ap.add_argument("--sync-end", type=float, help="video time [s] at which the run ends (default: sync-start + log length)")
     ap.add_argument("--controller", choices=["ST", "AST"], required=True)
-    ap.add_argument("--scenario", choices=["nominal", "paper"], required=True)
+    ap.add_argument("--scenario", choices=["nominal", "paper", "jump", "model", "blower"], required=True)
     ap.add_argument("--source", default="Real TurtleBot3", help="label, e.g. 'Gazebo simulation'")
     ap.add_argument("--note", default="", help="extra line below the title")
     ap.add_argument("--windows", default="", help="annotated run-time windows 'a-b:label;a-b:label' (e.g. disturbance)")
@@ -224,16 +257,30 @@ def main():
     ap.add_argument("--t-end", type=float, help="last run time to render [s]")
     ap.add_argument("--hidden", default="", help="video-time intervals 'a-b;c-d' in which the robot is hidden in the footage")
     ap.add_argument("--blur-top", type=float, default=0.0, help="blur this fraction of the footage height from the top")
+    ap.add_argument("--one-lap", action="store_true",
+                    help="render only until one lap after the robot has joined the circle (always on for jump/model/blower)")
     ap.add_argument("--max-frames", type=int, default=0, help="debug: stop after N frames")
     ap.add_argument("--out", required=True)
     ap.add_argument("--gif", help="also write a small GIF preview")
     args = ap.parse_args()
 
-    df = load_log(args.log)
-    T = float(df.t.max())
-    t_end = args.t_end if args.t_end else T
+    df = load_log(args.log, args.scenario)
+    T = float(df.t.max())                      # length of the log (maps run time to footage time)
     S = args.sync_start
     E = args.sync_end if args.sync_end else S + T
+    one_lap = args.scenario in ONE_LAP
+    if args.t_end:
+        t_end = args.t_end
+    elif one_lap or args.one_lap:
+        t_join, t_end = one_lap_end(df)
+        t_end = min(t_end, T)
+        print(f"  joined the circle at {t_join:.1f} s, one lap ends at {t_end:.1f} s")
+    else:
+        t_end = T
+    T_disp = t_end                             # what the plots and the information card show
+    if one_lap:
+        o = df[df.phase != 2] if args.scenario == "jump" else df
+        df.attrs["circle_R"] = circle_fit(o.xrn, o.yrn)[2]
     color = COLORS[args.controller]
 
     tmp = None
@@ -251,17 +298,27 @@ def main():
         rng, label = item.split(":", 1)
         a, b = rng.split("-")
         windows.append((float(a), float(b), label))
+    shift = None                               # (dx, dy, t_a, t_b) of the centre jump (relative to the original centre)
+    if args.scenario in ("jump", "model") and (df.phase == 2).any():
+        p2 = df[df.phase == 2]
+        ta, tb = float(p2.t.min()), float(p2.t.max())
+        if args.scenario == "jump":
+            c2 = circle_fit(p2.xrn, p2.yrn)
+            shift = (c2[0], c2[1], ta, tb)
+        if not windows:
+            windows.append((ta, min(tb, t_end), SCEN_BADGE[args.scenario]))
 
-    lim = max(1.7, math.ceil((max(df.xn.abs().max(), df.yn.abs().max(), df.xrn.abs().max(), df.yrn.abs().max()) + 0.12) * 10) / 10)
+    dv = df[df.t <= t_end]
+    lim = max(1.7, math.ceil((max(dv.xn.abs().max(), dv.yn.abs().max(), dv.xrn.abs().max(), dv.yrn.abs().max()) + 0.12) * 10) / 10)
     xy_bg, xy_px = build_xy_background(df, XY_BOX[2], lim, color)
-    lo = float(np.percentile(df[df.t > 10].err_s, 1))
+    lo = float(np.percentile(df[(df.t > 10) & (df.t <= t_end)].err_s, 1))
     ymin = max(0.01, 10 ** math.floor(math.log10(max(lo, 0.011))))        # lower edge: a decade below the typical error
-    err_bg, err_px = build_err_background(df, ERR_BOX[2], ERR_BOX[3], windows, args.scenario, T, ymin=ymin)
+    err_bg, err_px = build_err_background(df, ERR_BOX[2], ERR_BOX[3], windows, args.scenario, T_disp, ymin=ymin)
 
     # static canvas ----------------------------------------------------------------------
     canvas = Image.new("RGB", (W, H), BG)
     d0 = ImageDraw.Draw(canvas)
-    d0.text((30, 14), f"{args.source}: circle tracking, {'paper scenario' if args.scenario == 'paper' else 'nominal scenario'}",
+    d0.text((30, 14), f"{args.source}: circle tracking, {SCEN_TITLE[args.scenario]}",
             font=font(36, True), fill=TXT)
     d0.text((30, 58), CONTROLLER_NAMES[args.controller] + (f"   |   {args.note}" if args.note else ""), font=font(22), fill=color)
     d0.rounded_rectangle((1690, 26, 1890, 72), 12, fill=CARD, outline=EDGE)
@@ -274,10 +331,13 @@ def main():
     # reference geometry for the jump circle ----------------------------------------------------
     ref1 = df[df.phase == 1]
     R = float(np.hypot(ref1.xrn, ref1.yrn).mean())
-    ph3 = df[df.phase == 3][["xrn", "yrn"]].mean()
-    jump = (float(ph3.xrn), float(ph3.yrn))
-    has_jump = math.hypot(*jump) > 0.05
-    t_jump = 2 * period_length(df)
+    if one_lap:
+        jump, has_jump, t_jump = (0.0, 0.0), False, 1e9
+    else:
+        ph3 = df[df.phase == 3][["xrn", "yrn"]].mean()
+        jump = (float(ph3.xrn), float(ph3.yrn))
+        has_jump = math.hypot(*jump) > 0.05
+        t_jump = 2 * period_length(df)
     sub = df.iloc[::5]                                   # 10 Hz for drawing
     ts = df.t.values
 
@@ -325,6 +385,8 @@ def main():
         od = ImageDraw.Draw(ov)
         if has_jump and t >= t_jump:
             dotted_circle(od, jump[0], jump[1], R, xy_px, (224, 49, 49, 200), width=3)
+        elif shift and shift[2] <= t <= shift[3]:                      # the shifted reference circle, while it lasts
+            dotted_circle(od, shift[0], shift[1], R, xy_px, (224, 49, 49, 200), width=3)
         s = sub[sub.t <= t]
         if len(s) > 1:
             px_, py_ = xy_px(s.xn.values, s.yn.values)
@@ -365,8 +427,20 @@ def main():
         phase = int(df.phase.values[min(np.searchsorted(ts, t), len(ts) - 1)])
         x0, y0 = INFO_BOX[0] + 24, INFO_BOX[1] + 16
         d.text((x0, y0), CONTROLLER_NAMES[args.controller], font=font(24, True), fill=color)
-        d.text((x0, y0 + 40), PERIOD_TEXT[args.scenario][phase], font=font(23), fill=TXT)
-        d.text((x0, y0 + 80), f"run time  {t:6.1f} s  /  {T:.1f} s", font=font(26, True), fill=TXT)
+        if one_lap:
+            in_win = any(a <= t <= b for (a, b, _) in windows)
+            if args.scenario == "jump":
+                status = {1: "Nominal tracking", 2: f"DISTURBANCE: circle centre shifted by ({shift[0]:+.2f}, {shift[1]:+.2f}) m",
+                          3: "Disturbance over: back on the original circle"}[phase] if shift else "Nominal tracking"
+            elif args.scenario == "model":
+                status = {1: "Nominal tracking", 2: "DISTURBANCE: model error in the controller",
+                          3: "Disturbance over"}[phase]
+            else:
+                status = "DISTURBANCE: leaf blower pushes the robot" if in_win else "Nominal tracking"
+        else:
+            status = PERIOD_TEXT[args.scenario][phase]
+        d.text((x0, y0 + 40), status, font=font(23), fill=(255, 190, 90) if status.startswith("DISTURBANCE") else TXT)
+        d.text((x0, y0 + 80), f"run time  {t:6.1f} s  /  {T_disp:.1f} s", font=font(26, True), fill=TXT)
         d.text((x0, y0 + 120), (f"tracking error  {e_now:6.2f} mm" if e_now < 10 else f"tracking error  {e_now:6.1f} mm"), font=font(26, True), fill=TXT)
         d.text((x0, y0 + 168), "error = distance between robot control point and reference point (wheel odometry),",
                font=font(15), fill=DIM)

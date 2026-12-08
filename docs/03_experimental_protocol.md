@@ -116,6 +116,19 @@ by **tracking the robot in the footage** and reading off when it starts and stop
   behind it for about 17 % of the run (the video says so when it happens).
 * The person holding the blower in the blower video is the author.
 
+### One-lap runs (December 2026)
+
+The one-lap videos (`real_circle_blower_ST`, `real_circle_blower_AST`) are rendered up to one lap after the robot has joined
+the circle (error below 5 cm), which is when the node stops. The phone was held by hand and the recordings start after the run
+had begun, so the start of the footage in run time was found from the instant at which the robot stops at the end of the lap
+(AST: video starts 1.3 s into the run; ST: 7.0 s) and checked against the first visible effect of the blower on the logged
+error. The orange blower bands were read from the footage (when the nozzle is at the robot). Accuracy: about ±0.5 s for the
+start, about ±1 s for the bands.
+
+The centre-jump and model-error videos were filmed with a static phone camera. There the path of the robot in the footage was fitted
+to the logged odometry (a plane homography, 1–4 px residual) while searching the start offset: the run starts at 3.9 s (jump AST,
+`IMG_1739`), 1.6 s (jump ST, `IMG_1741`), 1.5 s (model ST, `IMG_1742`) and 1.4 s (model AST, `IMG_1743`) of the footage, accuracy about ±0.2 s.
+
 ## 3.6 Limitations of the protocol
 
 * **One run per condition** for the main comparisons (n = 1). The only estimate of run-to-run variability is the six complete ST nominal runs on the real robot.

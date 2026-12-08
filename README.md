@@ -72,12 +72,33 @@ Each GIF is a preview of a full-quality MP4 (links below each pair). Left: foota
 | Real robot | ![](media/gifs/real_circle_nominal_ST.gif) | ![](media/gifs/real_circle_nominal_AST.gif) |
 | | [MP4](media/videos/real_circle_nominal_ST.mp4) | [MP4](media/videos/real_circle_nominal_AST.mp4) |
 
-### Real robot pushed by a leaf blower (AST, nominal scenario)
+### Real TurtleBot3, one lap: centre jump and model error
 
-![](media/gifs/real_circle_nominal_AST_leafblower.gif)
+| | Super-Twisting (ST) | Adaptive Super-Twisting (AST) |
+|---|---|---|
+| Centre jump | ![](media/gifs/real_circle_jump_ST.gif) | ![](media/gifs/real_circle_jump_AST.gif) |
+| | [MP4](media/videos/real_circle_jump_ST.mp4) | [MP4](media/videos/real_circle_jump_AST.mp4) |
+| Model error | ![](media/gifs/real_circle_model_ST.gif) | ![](media/gifs/real_circle_model_AST.gif) |
+| | [MP4](media/videos/real_circle_model_ST.mp4) | [MP4](media/videos/real_circle_model_AST.mp4) |
 
-[MP4](media/videos/real_circle_nominal_AST_leafblower.mp4) — the blower acts during the orange bands of the error plot;
-the robot is off the circle by up to 18 cm and is back on it within about 5 s.
+Recorded with the previous build of the node (December 2026, before the stronger disturbances): the circle centre is shifted by
+(-0.2, -0.2) m = 0.28 m for 6 s, and the model error is injected with the original `unc_mode both` from t = 25 s to the end of the log
+(the scale is not stored in the log; the script default of that build was ×1.2). The videos stop one lap after the robot has joined the
+circle. Centre jump: error peaks at 278 mm (AST) / 274 mm (ST) when the circle jumps and at 271 / 266 mm when it returns; after the
+return the error is below 30 mm again after 7.1 s (AST) / 4.3 s (ST). Model error: peak 64 mm (AST) / 24 mm (ST), i.e. small.
+One run per condition.
+
+### Real robot pushed by a leaf blower (one lap, ST and AST)
+
+| Super-Twisting (ST) | Adaptive Super-Twisting (AST) |
+|---|---|
+| ![](media/gifs/real_circle_blower_ST.gif) | ![](media/gifs/real_circle_blower_AST.gif) |
+| [MP4](media/videos/real_circle_blower_ST.mp4) | [MP4](media/videos/real_circle_blower_AST.mp4) |
+
+One lap after the robot joins the circle, nothing injected by the software: the blower is held by hand and acts during the
+orange bands of the error plot (read from the footage, about ±1 s). The two pushes are not identical, so this is a
+demonstration and not a controlled comparison. Odometry error: ST peaks at 267 mm and is back below 30 mm after 26 s;
+AST peaks at 78 mm and is back below 30 mm after 20 s.
 
 ## Method in one page
 
