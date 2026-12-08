@@ -100,6 +100,13 @@ orange bands of the error plot (read from the footage, about ±1 s). The two pus
 demonstration and not a controlled comparison. Odometry error: ST peaks at 267 mm and is back below 30 mm after 26 s;
 AST peaks at 78 mm and is back below 30 mm after 20 s.
 
+### Real robot pushed by a leaf blower (AST, nominal scenario, earlier run)
+
+![](media/gifs/real_circle_nominal_AST_leafblower.gif)
+
+[MP4](media/videos/real_circle_nominal_AST_leafblower.mp4) — the blower acts during the orange bands of the error plot;
+the robot is off the circle by up to 18 cm and is back on it within about 5 s.
+
 ## Method in one page
 
 Full derivation: [`docs/01_theory.md`](docs/01_theory.md).
